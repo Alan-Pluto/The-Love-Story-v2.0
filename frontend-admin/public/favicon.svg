@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Love Story Admin Icon">
+  <defs>
+    <linearGradient id="adminBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5b7fff"/>
+      <stop offset="100%" stop-color="#3348b5"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#adminBg)"/>
+
+  <path fill="#e8edff" d="M32 12l16 6v13c0 11.2-7.4 18.9-16 22-8.6-3.1-16-10.8-16-22V18l16-6z"/>
+
+  <g fill="#3b4fbf">
+    <circle cx="32" cy="32" r="5"/>
+    <rect x="31" y="21" width="2" height="5" rx="1"/>
+    <rect x="31" y="38" width="2" height="5" rx="1"/>
+    <rect x="21" y="31" width="5" height="2" rx="1"/>
+    <rect x="38" y="31" width="5" height="2" rx="1"/>
+    <rect x="24.4" y="24.4" width="2" height="5" rx="1" transform="rotate(-45 25.4 26.9)"/>
+    <rect x="37.6" y="34.6" width="2" height="5" rx="1" transform="rotate(-45 38.6 37.1)"/>
+    <rect x="24.4" y="34.6" width="2" height="5" rx="1" transform="rotate(45 25.4 37.1)"/>
+    <rect x="37.6" y="24.4" width="2" height="5" rx="1" transform="rotate(45 38.6 26.9)"/>
+  </g>
+</svg>

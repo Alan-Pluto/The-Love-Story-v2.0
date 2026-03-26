@@ -1,0 +1,132 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: love-story-server
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  datasource:
+    url: jdbc:mysql://localhost:3307/lovestory?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: alan
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password: 123456
+      database: 0
+
+  # Spring AI 官方配置区（provider 侧连接参数）
+  # 说明：无论当前 active 引擎是否为 spring-ai，base-url/api-key 都会由
+  # SpringAiProviderEnvironmentPostProcessor 按 app.ai.spring-ai.provider
+  # 自动回填到 spring.ai.openai.*（仅在官方字段为空时回填），
+  # 以满足 Spring AI 自动装配在启动期对 base-url/api-key 的校验。
+  # 当 active=direct 且未配置 key 时，会注入占位 key 仅用于通过自动装配检查。
+  ai:
+    openai:
+      base-url: ${SPRING_AI_OPENAI_BASE_URL:}
+      api-key: ${SPRING_AI_OPENAI_API_KEY:}
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    secret: 7fda417e6b7c4bd6b0f4b6f15d5eeb9c7fda417e6b7c4bd6b0f4b6f15d5eeb9c
+    expire-hours: 12
+  oss:
+    endpoint: oss-cn-hangzhou.aliyuncs.com
+    bucket-name: java-web-alan
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+    dir-prefix: The Love Story/
+
+  # 项目内部 AI 业务配置区
+  ai:
+    # 引擎入口：仅用于选择当前启用的框架
+    engine:
+      # direct / spring-ai
+      active: direct
+
+    # direct 框架配置入口
+    # direct 表示直连厂商 API/协议（GLM HTTP、星火 WebSocket）
+    direct:
+      # glm / spark
+      provider: glm
+      # direct 调用超时（秒）
+      timeout-seconds: 40
+
+      glm:
+        base-url: https://open.bigmodel.cn/api/paas/v4
+        model: glm-4-flash-250414
+        api-key: ${GLM_API_KEY:}
+        thinking-enabled: false
+        temperature: 0.7
+        max-tokens: 2048
+
+      spark:
+        host-url: https://spark-api.xf-yun.com/v1.1/chat
+        domain: lite
+        app-id: 17e55e17
+        api-key: ${SPARK_API_KEY:}
+        api-secret: ${SPARK_API_SECRET:}
+        temperature: 0.7
+        max-tokens: 2048
+
+    # Spring AI 框架配置入口
+    # 通过 providers.<name> 支持后续扩展更多模型 API。
+    spring-ai:
+      # provider 填 providers 的键名（glm/spark），不是模型名。
+      provider: glm
+      providers:
+        glm:
+          base-url: https://open.bigmodel.cn/api/paas/v4
+          api-key: ${GLM_API_KEY:}
+          model: glm-4.6v-flash
+          #可使用模型：glm-4.7-flash , glm-4.6v-flash , glm-4-flash-250414
+        spark:
+          base-url: https://spark-api-open.xf-yun.com/v1/
+          api-key: ${SPARK_API_PASSWORD:}
+          model: lite
+
+      # 可选：强制覆盖 provider 模型；为空则使用 providers.<provider>.model
+      model:
+
+      temperature: 0.7
+      max-tokens: 2048
+      # 可选：全局系统提示词。留空表示不注入系统提示。
+      system-prompt:
+
+    # 附件处理策略（direct / spring-ai 共用）
+    # true: 文本附件按内容内联；图片走 URL 或 data URL
+    # false: 附件走公网 URL，需配置 attachment-public-base-url
+    attachment-use-base64: true
+    # 当 attachment-use-base64=false 时，需配置公网可访问地址（例如 https://api.example.com）
+    attachment-public-base-url:
+
+    # 临时附件存储与清理参数
+    temp-upload-dir: ${java.io.tmpdir}/love-story-ai-temp
+    temp-file-ttl-seconds: 1800
+    cleanup-interval-seconds: 300
+
+
+
+  security:
+    enabled: true
+    attack-detect-enabled: true
+    auth-failure-threshold: 5
+    auth-failure-window-seconds: 600
+    alert:
+      # 安全告警开关和风险等级阈值由后台安全管理页面配置
+      subject-prefix: "[LoveStory Security]"
